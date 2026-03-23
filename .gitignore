@@ -1,0 +1,53 @@
+# ── Python ────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+ENV/
+*.egg-info/
+dist/
+build/
+.eggs/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# ── Environment & Secrets ─────────────────────────────────────────
+.env
+*.env.local
+
+# ── Node.js ───────────────────────────────────────────────────────
+frontend/node_modules/
+frontend/dist/
+
+# ── Database ──────────────────────────────────────────────────────
+database/soniclens_dev.db
+database/soniclens_dev.db-shm
+database/soniclens_dev.db-wal
+
+# ── Logs ──────────────────────────────────────────────────────────
+*.log
+flask.log
+frontend.log
+
+# ── Uploads ───────────────────────────────────────────────────────
+uploads/audio/*
+!uploads/audio/.gitkeep
+
+# ── OS / Editor ───────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ── Misc ──────────────────────────────────────────────────────────
+{backend/

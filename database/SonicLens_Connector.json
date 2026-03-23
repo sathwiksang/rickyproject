@@ -1,0 +1,607 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "SonicLens API",
+    "description": "Musical Feature Analysis & Style Profiling Platform. Provides access to track audio features, artist profiles, and collection analytics from the SonicLens database.",
+    "version": "1.0",
+    "contact": {
+      "name": "SonicLens Support",
+      "email": "support@soniclens.local"
+    }
+  },
+  "host": "localhost:5000",
+  "basePath": "/api/v1",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/dashboard/overview": {
+      "get": {
+        "operationId": "GetDashboardOverview",
+        "summary": "Get Collection Overview KPIs",
+        "description": "Returns summary statistics: total tracks, average tempo, energy, loudness, and analyzed track count.",
+        "tags": [
+          "Dashboard"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Dashboard overview statistics",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "total_tracks": {
+                  "type": "integer"
+                },
+                "analyzed_tracks": {
+                  "type": "integer"
+                },
+                "avg_tempo": {
+                  "type": "number"
+                },
+                "avg_energy": {
+                  "type": "number"
+                },
+                "avg_loudness": {
+                  "type": "number"
+                },
+                "total_artists": {
+                  "type": "integer"
+                },
+                "total_genres": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "x-ms-visibility": "important"
+      }
+    },
+    "/dashboard/genre-distribution": {
+      "get": {
+        "operationId": "GetGenreDistribution",
+        "summary": "Get Genre Distribution",
+        "description": "Returns track counts and average features grouped by genre.",
+        "tags": [
+          "Dashboard"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Genre distribution data",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "genre": {
+                    "type": "string"
+                  },
+                  "track_count": {
+                    "type": "integer"
+                  },
+                  "avg_tempo": {
+                    "type": "number"
+                  },
+                  "avg_energy": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard/tempo-distribution": {
+      "get": {
+        "operationId": "GetTempoDistribution",
+        "summary": "Get Tempo Distribution",
+        "description": "Returns tempo distribution histogram data.",
+        "tags": [
+          "Dashboard"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Tempo distribution data",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "range": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tracks": {
+      "get": {
+        "operationId": "ListTracks",
+        "summary": "List All Tracks",
+        "description": "Returns a paginated list of all tracks with optional feature data.",
+        "tags": [
+          "Tracks"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "type": "integer",
+            "default": 1,
+            "description": "Page number (1-based)",
+            "x-ms-summary": "Page"
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "type": "integer",
+            "default": 20,
+            "description": "Items per page (max 100)",
+            "x-ms-summary": "Per Page"
+          },
+          {
+            "name": "include_features",
+            "in": "query",
+            "type": "boolean",
+            "default": false,
+            "description": "Include audio feature data in response",
+            "x-ms-summary": "Include Features"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated track list",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "data": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/Track"
+                  }
+                },
+                "total": {
+                  "type": "integer"
+                },
+                "page": {
+                  "type": "integer"
+                },
+                "pages": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "x-ms-visibility": "important"
+      }
+    },
+    "/tracks/{track_id}": {
+      "get": {
+        "operationId": "GetTrack",
+        "summary": "Get Track Details",
+        "description": "Returns full details for a single track including all audio features.",
+        "tags": [
+          "Tracks"
+        ],
+        "parameters": [
+          {
+            "name": "track_id",
+            "in": "path",
+            "required": true,
+            "type": "integer",
+            "description": "Track ID",
+            "x-ms-summary": "Track ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Track with features",
+            "schema": {
+              "$ref": "#/definitions/TrackDetail"
+            }
+          },
+          "404": {
+            "description": "Track not found"
+          }
+        },
+        "x-ms-visibility": "important"
+      }
+    },
+    "/tracks/{track_id}/features": {
+      "get": {
+        "operationId": "GetTrackFeatures",
+        "summary": "Get Track Audio Features",
+        "description": "Returns all extracted audio features for a specific track.",
+        "tags": [
+          "Tracks"
+        ],
+        "parameters": [
+          {
+            "name": "track_id",
+            "in": "path",
+            "required": true,
+            "type": "integer",
+            "description": "Track ID",
+            "x-ms-summary": "Track ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Audio features object",
+            "schema": {
+              "$ref": "#/definitions/AudioFeatures"
+            }
+          },
+          "404": {
+            "description": "Track not found"
+          }
+        }
+      }
+    },
+    "/tracks/compare": {
+      "get": {
+        "operationId": "CompareTracks",
+        "summary": "Compare Two Tracks",
+        "description": "Returns side-by-side feature comparison for two tracks.",
+        "tags": [
+          "Tracks"
+        ],
+        "parameters": [
+          {
+            "name": "id1",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "description": "First track ID",
+            "x-ms-summary": "Track ID 1"
+          },
+          {
+            "name": "id2",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "description": "Second track ID",
+            "x-ms-summary": "Track ID 2"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Track comparison data",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "track1": {
+                  "$ref": "#/definitions/TrackDetail"
+                },
+                "track2": {
+                  "$ref": "#/definitions/TrackDetail"
+                },
+                "feature_diff": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-ms-visibility": "important"
+      }
+    },
+    "/artists": {
+      "get": {
+        "operationId": "ListArtists",
+        "summary": "List All Artists",
+        "description": "Returns all artists with their track counts and style profile summaries.",
+        "tags": [
+          "Artists"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Artist list",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Artist"
+              }
+            }
+          }
+        },
+        "x-ms-visibility": "important"
+      }
+    },
+    "/artists/{artist_id}": {
+      "get": {
+        "operationId": "GetArtist",
+        "summary": "Get Artist Details",
+        "description": "Returns full artist profile with style analytics.",
+        "tags": [
+          "Artists"
+        ],
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "type": "integer",
+            "description": "Artist ID",
+            "x-ms-summary": "Artist ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Artist with style profile",
+            "schema": {
+              "$ref": "#/definitions/Artist"
+            }
+          },
+          "404": {
+            "description": "Artist not found"
+          }
+        }
+      }
+    },
+    "/artists/{artist_id}/tracks": {
+      "get": {
+        "operationId": "GetArtistTracks",
+        "summary": "Get Artist Tracks",
+        "description": "Returns all tracks for a specific artist.",
+        "tags": [
+          "Artists"
+        ],
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "type": "integer",
+            "x-ms-summary": "Artist ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Artist's tracks",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Track"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/artists/compare": {
+      "get": {
+        "operationId": "CompareArtists",
+        "summary": "Compare Two Artists",
+        "description": "Returns style profile comparison between two artists.",
+        "tags": [
+          "Artists"
+        ],
+        "parameters": [
+          {
+            "name": "id1",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "x-ms-summary": "Artist ID 1"
+          },
+          {
+            "name": "id2",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "x-ms-summary": "Artist ID 2"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Artist comparison",
+            "schema": {
+              "type": "object"
+            }
+          }
+        },
+        "x-ms-visibility": "important"
+      }
+    },
+    "/analysis/analyze/{track_id}": {
+      "post": {
+        "operationId": "AnalyzeTrack",
+        "summary": "Trigger Track Analysis",
+        "description": "Triggers Librosa audio feature extraction for a track.",
+        "tags": [
+          "Analysis"
+        ],
+        "parameters": [
+          {
+            "name": "track_id",
+            "in": "path",
+            "required": true,
+            "type": "integer",
+            "x-ms-summary": "Track ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Analysis complete"
+          },
+          "404": {
+            "description": "Track not found"
+          },
+          "500": {
+            "description": "Analysis failed"
+          }
+        },
+        "x-ms-visibility": "important"
+      }
+    }
+  },
+  "definitions": {
+    "Track": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "title": {
+          "type": "string"
+        },
+        "artist_name": {
+          "type": "string"
+        },
+        "album_title": {
+          "type": "string"
+        },
+        "release_year": {
+          "type": "integer"
+        },
+        "duration_seconds": {
+          "type": "number"
+        },
+        "is_analyzed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "AudioFeatures": {
+      "type": "object",
+      "properties": {
+        "tempo": {
+          "type": "number",
+          "description": "BPM (beats per minute)"
+        },
+        "beat_strength": {
+          "type": "number",
+          "description": "0-1 beat strength"
+        },
+        "tempo_stability": {
+          "type": "number"
+        },
+        "key": {
+          "type": "integer",
+          "description": "Musical key (0=C, 1=C#, ..., 11=B)"
+        },
+        "key_name": {
+          "type": "string",
+          "description": "Human-readable key e.g. 'G major'"
+        },
+        "mode": {
+          "type": "integer",
+          "description": "0=minor, 1=major"
+        },
+        "loudness_mean": {
+          "type": "number",
+          "description": "Mean loudness in dB"
+        },
+        "dynamic_range": {
+          "type": "number"
+        },
+        "energy": {
+          "type": "number",
+          "description": "0-1 energy level"
+        },
+        "brightness": {
+          "type": "number",
+          "description": "Spectral brightness 0-1"
+        },
+        "warmth": {
+          "type": "number",
+          "description": "Spectral warmth 0-1"
+        },
+        "zero_crossing_rate": {
+          "type": "number"
+        }
+      }
+    },
+    "TrackDetail": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Track"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "features": {
+              "$ref": "#/definitions/AudioFeatures"
+            },
+            "genres": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Artist": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "track_count": {
+          "type": "integer"
+        },
+        "style_profile": {
+          "type": "object",
+          "properties": {
+            "avg_tempo": {
+              "type": "number"
+            },
+            "avg_energy": {
+              "type": "number"
+            },
+            "avg_loudness": {
+              "type": "number"
+            },
+            "avg_brightness": {
+              "type": "number"
+            },
+            "dominant_key": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-ms-connector-metadata": [
+    {
+      "propertyName": "Website",
+      "propertyValue": "http://localhost:5000"
+    },
+    {
+      "propertyName": "Privacy policy",
+      "propertyValue": "http://localhost:5000"
+    },
+    {
+      "propertyName": "Categories",
+      "propertyValue": "Data;AI"
+    }
+  ]
+}
